@@ -21,17 +21,14 @@ export default function Hero() {
   const [finePointer, setFinePointer] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
-  const rawSpotX = useMotionValue(82);
-  const rawSpotY = useMotionValue(45);
-  const rawOffsetX = useMotionValue(0);
-  const rawOffsetY = useMotionValue(0);
+  const rawSpotX = useMotionValue(74);
+  const rawSpotY = useMotionValue(44);
 
   const spotX = useSpring(rawSpotX, SPRING_PARALLAX);
   const spotY = useSpring(rawSpotY, SPRING_PARALLAX);
-  const offsetX = useSpring(rawOffsetX, SPRING_PARALLAX);
-  const offsetY = useSpring(rawOffsetY, SPRING_PARALLAX);
 
-  const heroBackground = useMotionTemplate`radial-gradient(420px circle at ${spotX}% ${spotY}%, rgba(174, 131, 255, 0.14), transparent 65%), radial-gradient(ellipse at 85% 45%, #36234f 0%, #20192c 32%, #18171e 68%)`;
+  // Dark cinematic background with subtle cyan hologram glow + existing violet cosmic depth
+  const heroBackground = useMotionTemplate`radial-gradient(460px circle at ${spotX}% ${spotY}%, rgba(56, 189, 248, 0.11), rgba(174, 131, 255, 0.08) 42%, transparent 72%), radial-gradient(ellipse at 74% 46%, #071929 0%, #090d16 38%, #15141c 74%, #18171e 100%)`;
 
   useEffect(() => {
     const media = window.matchMedia("(pointer: fine)");
@@ -51,15 +48,11 @@ export default function Hero() {
 
     rawSpotX.set(relX * 100);
     rawSpotY.set(relY * 100);
-    rawOffsetX.set((relX - 0.5) * 14);
-    rawOffsetY.set((relY - 0.5) * 14);
   };
 
   const handlePointerLeave = () => {
-    rawSpotX.set(82);
-    rawSpotY.set(45);
-    rawOffsetX.set(0);
-    rawOffsetY.set(0);
+    rawSpotX.set(74);
+    rawSpotY.set(44);
   };
 
   return (
@@ -78,10 +71,14 @@ export default function Hero() {
           <motion.span
             className="dot"
             aria-hidden="true"
-            animate={{
-              scale: [1, 1.24, 1],
-              opacity: [0.85, 1, 0.85],
-            }}
+            animate={
+              shouldReduceMotion
+                ? undefined
+                : {
+                    scale: [1, 1.24, 1],
+                    opacity: [0.85, 1, 0.85],
+                  }
+            }
             transition={{
               duration: 2.8,
               repeat: Infinity,
@@ -136,15 +133,7 @@ export default function Hero() {
         </motion.div>
       </motion.div>
 
-      <motion.div
-        className="hero-art-wrap"
-        variants={heroArtVariants}
-        style={
-          finePointer && !shouldReduceMotion
-            ? { x: offsetX, y: offsetY }
-            : undefined
-        }
-      >
+      <motion.div className="hero-art-wrap hero-portrait-wrap" variants={heroArtVariants}>
         <CosmicOrb reducedMotion={Boolean(shouldReduceMotion)} />
       </motion.div>
     </motion.section>

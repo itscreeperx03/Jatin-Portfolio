@@ -406,6 +406,8 @@ export default function ContactForm() {
                 id="contact-subject"
                 name="subject"
                 type="text"
+                autoCapitalize="sentences"
+                enterKeyHint="next"
                 required
                 maxLength={160}
                 placeholder=" "
@@ -454,6 +456,8 @@ export default function ContactForm() {
                 id="contact-message"
                 name="message"
                 rows={5}
+                autoCapitalize="sentences"
+                enterKeyHint="enter"
                 required
                 maxLength={MAX_MESSAGE_LENGTH}
                 placeholder=" "

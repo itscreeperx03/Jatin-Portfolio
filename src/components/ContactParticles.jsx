@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isLowPowerDevice } from "../utils/devicePerf";
 
 function createRng(seed) {
   let s = seed >>> 0;
@@ -37,9 +38,13 @@ function createParticles(count) {
 export default function ContactParticles({ pointerRef, reducedMotion = false }) {
   const canvasRef = useRef(null);
   const particlesRef = useRef(null);
+  const lowPowerRef = useRef(null);
 
+  if (lowPowerRef.current === null) {
+    lowPowerRef.current = isLowPowerDevice();
+  }
   if (!particlesRef.current) {
-    particlesRef.current = createParticles(26);
+    particlesRef.current = createParticles(lowPowerRef.current ? 12 : 26);
   }
 
   useEffect(() => {
@@ -50,6 +55,7 @@ export default function ContactParticles({ pointerRef, reducedMotion = false }) 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const lowPower = lowPowerRef.current;
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let osReduced = motionQuery.matches;
     let isVisible = true;
@@ -59,13 +65,14 @@ export default function ContactParticles({ pointerRef, reducedMotion = false }) 
     let width = 600;
     let height = 420;
     let dpr = 1;
+    const minFrameMs = lowPower ? 32 : 0;
 
     const isReduced = () => reducedMotion || osReduced;
 
     const syncSize = () => {
       width = host.clientWidth || 600;
       height = host.clientHeight || 420;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.35 : 2);
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
     };
@@ -142,19 +149,26 @@ export default function ContactParticles({ pointerRef, reducedMotion = false }) 
         const alpha = Math.min(0.9, p.alpha * twinkle + proximityBoost);
 
         const glowR = p.radius * 3.4;
-        const grad = ctx.createRadialGradient(px, py, 0, px, py, glowR);
-        grad.addColorStop(
-          0,
-          `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, ${alpha.toFixed(3)})`,
-        );
-        grad.addColorStop(
-          1,
-          `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, 0)`,
-        );
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(px, py, glowR, 0, Math.PI * 2);
-        ctx.fill();
+        if (lowPower) {
+          ctx.fillStyle = `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, ${(alpha * 0.25).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, glowR * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const grad = ctx.createRadialGradient(px, py, 0, px, py, glowR);
+          grad.addColorStop(
+            0,
+            `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, ${alpha.toFixed(3)})`,
+          );
+          grad.addColorStop(
+            1,
+            `rgba(${p.color[0]}, ${p.color[1]}, ${p.color[2]}, 0)`,
+          );
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(px, py, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         ctx.fillStyle = `rgba(247, 243, 255, ${(alpha * 0.9).toFixed(3)})`;
         ctx.beginPath();
@@ -173,7 +187,12 @@ export default function ContactParticles({ pointerRef, reducedMotion = false }) 
 
     const tick = (ts) => {
       if (!lastTs) lastTs = ts;
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      const deltaMs = ts - lastTs;
+      if (minFrameMs > 0 && deltaMs < minFrameMs) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min(0.05, deltaMs / 1000);
       lastTs = ts;
       elapsed += dt;
       draw(elapsed, dt);

@@ -1,5 +1,5 @@
 /**
- * Verified milestone content for the interactive space-journey About section.
+ * Verified milestone content and distinct planet themes for the About Me space journey.
  * Grounded strictly in Jatin Rabha's actual portfolio, education, and project data.
  */
 export const JOURNEY_MILESTONES = [
@@ -15,6 +15,21 @@ export const JOURNEY_MILESTONES = [
     chips: ["Student · Developer", "Assam, India"],
     progress: 0.08,
     side: "left",
+    planet: {
+      name: "Origin",
+      core: "#efe4ff",
+      mid: "#a787ff",
+      deep: "#421e88",
+      atmosphere: "rgba(180, 150, 255, 0.34)",
+      ringColor: "rgba(226, 206, 255, 0.52)",
+      hasRing: true,
+      ringAngle: -22,
+      craters: [
+        { cx: 19, cy: 20, r: 3.2 },
+        { cx: 31, cy: 28, r: 2.2 },
+        { cx: 22, cy: 33, r: 1.7 },
+      ],
+    },
   },
   {
     id: "education",
@@ -28,6 +43,20 @@ export const JOURNEY_MILESTONES = [
     chips: ["PDUAM Amjonga", "Computer Science", "GU FYUGP"],
     progress: 0.29,
     side: "right",
+    planet: {
+      name: "Academy",
+      core: "#dcfce7",
+      mid: "#5eead4",
+      deep: "#1e3a5f",
+      atmosphere: "rgba(94, 234, 212, 0.32)",
+      ringColor: "rgba(165, 243, 252, 0.52)",
+      hasRing: true,
+      ringAngle: 18,
+      craters: [
+        { cx: 28, cy: 19, r: 2.8 },
+        { cx: 19, cy: 29, r: 2.1 },
+      ],
+    },
   },
   {
     id: "skills",
@@ -51,6 +80,21 @@ export const JOURNEY_MILESTONES = [
     ],
     progress: 0.5,
     side: "left",
+    planet: {
+      name: "Systems",
+      core: "#fef3c7",
+      mid: "#f59e0b",
+      deep: "#5b21b6",
+      atmosphere: "rgba(251, 191, 36, 0.3)",
+      ringColor: "",
+      hasRing: false,
+      ringAngle: 0,
+      craters: [
+        { cx: 20, cy: 22, r: 3.4 },
+        { cx: 30, cy: 18, r: 2 },
+        { cx: 29, cy: 31, r: 2.5 },
+      ],
+    },
   },
   {
     id: "journey",
@@ -69,6 +113,21 @@ export const JOURNEY_MILESTONES = [
     ],
     progress: 0.71,
     side: "right",
+    planet: {
+      name: "Flight Log",
+      core: "#ffe4e6",
+      mid: "#fb7185",
+      deep: "#581c87",
+      atmosphere: "rgba(251, 113, 133, 0.32)",
+      ringColor: "rgba(253, 164, 175, 0.48)",
+      hasRing: true,
+      ringAngle: -16,
+      craters: [
+        { cx: 18, cy: 25, r: 3.1 },
+        { cx: 29, cy: 21, r: 2.4 },
+        { cx: 25, cy: 32, r: 2 },
+      ],
+    },
   },
   {
     id: "goals",
@@ -82,5 +141,20 @@ export const JOURNEY_MILESTONES = [
     chips: ["Developer Growth", "Collaboration", "Freelance Work"],
     progress: 0.92,
     side: "left",
+    planet: {
+      name: "Horizon",
+      core: "#e0e7ff",
+      mid: "#818cf8",
+      deep: "#1e1b4b",
+      atmosphere: "rgba(129, 140, 248, 0.36)",
+      ringColor: "rgba(199, 210, 254, 0.56)",
+      hasRing: true,
+      ringAngle: 20,
+      hasMoon: true,
+      craters: [
+        { cx: 22, cy: 19, r: 2.6 },
+        { cx: 31, cy: 27, r: 2.2 },
+      ],
+    },
   },
 ];
