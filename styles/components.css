@@ -1370,8 +1370,10 @@
 
 /* Contact Message Form */
 .contact-form-card {
-  margin-top: 16px;
-  padding: 26px 28px;
+  max-width: 720px;
+  width: 100%;
+  margin: 18px auto 0;
+  padding: 20px 22px;
 }
 
 .contact-particles-canvas {
@@ -1389,15 +1391,15 @@
 }
 
 .contact-form-header h3 {
-  margin: 12px 0 6px;
-  font-size: 22px;
+  margin: 8px 0 4px;
+  font-size: 19px;
 }
 
 .contact-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 20px;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 .contact-hp {
@@ -1413,7 +1415,7 @@
 .contact-form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
 .contact-field {
@@ -1440,7 +1442,7 @@
 }
 
 .subject-pill {
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-chip);
   background-color: rgba(34, 33, 42, 0.88);
@@ -1481,14 +1483,14 @@
 .floating-field input,
 .floating-field textarea {
   width: 100%;
-  padding: 22px 14px 8px;
+  padding: 19px 12px 6px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-chip);
   background-color: rgba(34, 33, 42, 0.85);
   color: var(--text-primary);
   font: inherit;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.45;
   scroll-margin-top: 120px;
   transition:
     border-color var(--duration-fast) var(--ease-in-out),
@@ -1498,15 +1500,15 @@
 
 .floating-field textarea {
   resize: vertical;
-  min-height: 136px;
-  padding: 24px 14px 12px;
+  min-height: 88px;
+  padding: 20px 12px 8px;
 }
 
 .floating-field label {
   position: absolute;
-  left: 14px;
-  top: 15px;
-  font-size: 14px;
+  left: 12px;
+  top: 13px;
+  font-size: 13.5px;
   font-weight: 550;
   color: var(--text-note);
   pointer-events: none;
@@ -1527,7 +1529,7 @@
 .floating-field input:not(:placeholder-shown) + label,
 .floating-field textarea:not(:placeholder-shown) + label,
 .floating-field.has-value label {
-  top: 7px;
+  top: 5px;
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.02em;

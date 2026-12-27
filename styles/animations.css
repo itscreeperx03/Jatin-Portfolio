@@ -80,6 +80,28 @@
   z-index: 4;
 }
 
+.hero-globe-hitbox {
+  position: absolute;
+  left: 37.28%;
+  top: 42.7%;
+  width: 44%;
+  height: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  z-index: 6;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.hero-globe-hitbox.is-dragging {
+  cursor: grabbing;
+}
+
+.hero-globe-hitbox:focus-visible {
+  box-shadow: 0 0 0 2px rgba(103, 232, 249, 0.72), 0 0 18px rgba(103, 232, 249, 0.35);
+}
+
 /* Arrow & icon layout helpers */
 .arrow-nudge,
 .arrow-up {
@@ -111,22 +133,29 @@
    ========================================================================== */
 
 .companion-drone-lane {
-  --drone-w: 62px;
-  --drone-h: 67px;
+  --drone-w: 56px;
+  --drone-h: 60px;
   position: fixed;
   top: 0;
-  left: min(calc(50vw + 564px), calc(100vw - 68px));
-  width: var(--drone-w);
-  height: 100vh;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
   pointer-events: none;
-  z-index: 18;
+  z-index: 28;
 }
 
-@media (min-width: 1340px) {
+@media (min-width: 768px) {
   .companion-drone-lane {
-    --drone-w: 76px;
-    --drone-h: 82px;
-    left: min(calc(50vw + 572px), calc(100vw - 86px));
+    --drone-w: 80px;
+    --drone-h: 86px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .companion-drone-lane {
+    --drone-w: 94px;
+    --drone-h: 100px;
   }
 }
 

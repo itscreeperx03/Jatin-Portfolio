@@ -13,6 +13,8 @@ const PALM_X = 192;
 const PALM_Y = 314;
 const FOV = 520;
 const DEG = Math.PI / 180;
+const BASE_TILT_X = 0.28;
+const BASE_TILT_Z = -0.22;
 
 // Original procedural alien landmasses [lonDeg, latDeg] across 360 deg longitude
 const ALIEN_CONTINENTS = [
@@ -113,6 +115,14 @@ const RING_SPECS = [
   },
 ];
 
+function clamp(val, min, max) {
+  return Math.max(min, Math.min(max, val));
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
 function createRng(seed) {
   let state = seed >>> 0;
   return () => {
@@ -163,7 +173,6 @@ function createParticlesData(lowPower = false) {
     [224, 250, 255], // starlight cyan
   ];
 
-  // Revolving particles at varying orbital radii, tilts, and independent speeds
   const orbitingParticles = Array.from({ length: orbitCount }, (_, i) => {
     const dir = i % 3 === 1 ? -1 : 1;
     const plane = i % RING_SPECS.length;
@@ -185,7 +194,6 @@ function createParticlesData(lowPower = false) {
     };
   });
 
-  // Subtle particles rising from the open palm into the holographic beam
   const palmSparks = Array.from({ length: lowPower ? 6 : 12 }, (_, i) => ({
     phase: i / (lowPower ? 6 : 12) + rand() * 0.08,
     speed: 0.24 + rand() * 0.16,
@@ -224,19 +232,22 @@ function drawParticle(ctx, x, y, size, rgb, alpha, lowPower) {
   ctx.fill();
 }
 
-function drawRingPass(ctx, cx, cy, time, pass, scale, holoAlpha, lowPower) {
+function drawRingPass(ctx, cx, cy, time, pass, scale, holoAlpha, lowPower, inter) {
   const segments = lowPower ? 52 : 84;
   const drawFront = pass === "front";
+  const tiltDeltaX = (inter.tiltX - BASE_TILT_X) * 0.72;
+  const tiltDeltaZ = (inter.tiltZ - BASE_TILT_Z) * 0.72;
+  const boost = 1 + inter.hoverGlow * 0.3;
 
   RING_SPECS.forEach((spec) => {
     ctx.save();
     ctx.lineCap = "round";
     if (spec.dashed) {
       ctx.setLineDash([3, 7]);
-      ctx.lineDashOffset = -time * 14;
+      ctx.lineDashOffset = -time * 14 - inter.lonOffset * 18;
     }
 
-    const spin = time * spec.spin;
+    const spin = time * spec.spin + inter.lonOffset * (spec.spin >= 0 ? 0.45 : -0.45);
     const rx = spec.rx * scale;
     const rz = spec.rz * scale;
     let prev = null;
@@ -247,9 +258,9 @@ function drawRingPass(ctx, cx, cy, time, pass, scale, holoAlpha, lowPower) {
         rx * Math.cos(a),
         0,
         rz * Math.sin(a),
-        spec.tiltX,
+        spec.tiltX + tiltDeltaX,
         spec.tiltY,
-        spec.tiltZ,
+        spec.tiltZ + tiltDeltaZ,
       );
       const p = project3D(r.x, r.y, r.z, cx, cy);
 
@@ -258,9 +269,9 @@ function drawRingPass(ctx, cx, cy, time, pass, scale, holoAlpha, lowPower) {
         const isFront = midZ >= 0;
         if (isFront === drawFront) {
           const depthFactor = isFront ? 0.72 + 0.28 * Math.min(1, midZ / 120) : 0.32;
-          const alpha = spec.alpha * depthFactor * holoAlpha;
+          const alpha = Math.min(1, spec.alpha * depthFactor * holoAlpha * boost);
           ctx.strokeStyle = `rgba(${spec.color[0]}, ${spec.color[1]}, ${spec.color[2]}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = isFront ? spec.widthFront : spec.widthBack;
+          ctx.lineWidth = (isFront ? spec.widthFront : spec.widthBack) * (1 + inter.hoverGlow * 0.16);
           ctx.beginPath();
           ctx.moveTo(prev.x, prev.y);
           ctx.lineTo(p.x, p.y);
@@ -275,23 +286,23 @@ function drawRingPass(ctx, cx, cy, time, pass, scale, holoAlpha, lowPower) {
 }
 
 /** Renders the independent continuously rotating sci-fi alien planet on its own canvas layer. */
-function drawAlienPlanet(ctx, cx, cy, time, scale, alpha, lowPower, reduced) {
+function drawAlienPlanet(ctx, cx, cy, time, scale, alpha, lowPower, reduced, inter) {
   const radius = PLANET_RADIUS * scale;
   if (radius <= 4 || alpha <= 0.02) return;
 
-  const tiltX = 0.28;
-  const tiltZ = -0.22;
-  const surfaceSpin = reduced ? 0.6 : 0.6 + time * 0.28;
-  const atmosSpin = reduced ? 0.6 : 0.6 + time * 0.42;
+  const tiltX = inter.tiltX;
+  const tiltZ = inter.tiltZ;
+  const surfaceSpin = (reduced ? 0.6 : 0.6 + time * 0.28) + inter.lonOffset;
+  const atmosSpin = (reduced ? 0.6 : 0.6 + time * 0.42) + inter.lonOffset * 1.18;
 
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // Dual cyan + cosmic violet atmospheric glow
-  const haloR = radius * 1.85;
+  // Dual cyan + cosmic violet atmospheric glow (brightens smoothly on hover/interaction)
+  const haloR = radius * (1.85 + inter.hoverGlow * 0.18);
   const halo = ctx.createRadialGradient(cx, cy, radius * 0.65, cx, cy, haloR);
-  halo.addColorStop(0, "rgba(103, 232, 249, 0.42)");
-  halo.addColorStop(0.45, "rgba(167, 139, 250, 0.2)");
+  halo.addColorStop(0, `rgba(103, 232, 249, ${(0.42 + inter.hoverGlow * 0.2).toFixed(3)})`);
+  halo.addColorStop(0.45, `rgba(167, 139, 250, ${(0.2 + inter.hoverGlow * 0.12).toFixed(3)})`);
   halo.addColorStop(0.8, "rgba(56, 189, 248, 0.06)");
   halo.addColorStop(1, "rgba(56, 189, 248, 0)");
   ctx.fillStyle = halo;
@@ -349,7 +360,6 @@ function drawAlienPlanet(ctx, cx, cy, time, scale, alpha, lowPower, reduced) {
 
     if (visible < 2) continue;
     ctx.beginPath();
-    // Smooth closed spline through polygon midpoints for organic alien landforms
     const lastPt = pts[pts.length - 1];
     const firstMidX = (lastPt.x + pts[0].x) * 0.5;
     const firstMidY = (lastPt.y + pts[0].y) * 0.5;
@@ -377,7 +387,15 @@ function drawAlienPlanet(ctx, cx, cy, time, scale, alpha, lowPower, reduced) {
     const r = rotate3D(sx, sy, sz, tiltX, 0, tiltZ);
     if (r.z <= 2) continue;
     const limbFade = Math.min(1, r.z / (radius * 0.45));
-    drawParticle(ctx, cx + r.x, cy + r.y, nodeR * 0.55, [165, 243, 252], limbFade * 0.85, lowPower);
+    drawParticle(
+      ctx,
+      cx + r.x,
+      cy + r.y,
+      nodeR * (0.55 + inter.hoverGlow * 0.14),
+      [165, 243, 252],
+      Math.min(1, limbFade * (0.85 + inter.hoverGlow * 0.15)),
+      lowPower,
+    );
   }
 
   // Faster-rotating translucent atmospheric cloud bands (layered parallax)
@@ -410,6 +428,18 @@ function drawAlienPlanet(ctx, cx, cy, time, scale, alpha, lowPower, reduced) {
     ctx.stroke();
   });
 
+  // Holographic scan sweep during active click pulse
+  if (inter.pulseProgress < 1) {
+    const sweepY = cy - radius + inter.pulseProgress * radius * 2;
+    const sweepAlpha = Math.sin(inter.pulseProgress * Math.PI) * 0.55;
+    ctx.strokeStyle = `rgba(165, 243, 252, ${sweepAlpha.toFixed(3)})`;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - radius, sweepY);
+    ctx.lineTo(cx + radius, sweepY);
+    ctx.stroke();
+  }
+
   // Soft nightside terminator shadow + cyan-violet atmospheric rim glow
   const terminator = ctx.createRadialGradient(
     cx - radius * 0.42,
@@ -428,16 +458,16 @@ function drawAlienPlanet(ctx, cx, cy, time, scale, alpha, lowPower, reduced) {
   // Fresnel atmospheric cyan & violet edge glow
   const fresnel = ctx.createRadialGradient(cx, cy, radius * 0.66, cx, cy, radius);
   fresnel.addColorStop(0, "rgba(103, 232, 249, 0)");
-  fresnel.addColorStop(0.8, "rgba(167, 139, 250, 0.22)");
-  fresnel.addColorStop(1, "rgba(165, 243, 252, 0.78)");
+  fresnel.addColorStop(0.8, `rgba(167, 139, 250, ${(0.22 + inter.hoverGlow * 0.15).toFixed(3)})`);
+  fresnel.addColorStop(1, `rgba(165, 243, 252, ${(0.78 + inter.hoverGlow * 0.2).toFixed(3)})`);
   ctx.fillStyle = fresnel;
   ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
   ctx.restore();
 
   // Outer crisp atmospheric ring highlight
-  ctx.strokeStyle = "rgba(165, 243, 252, 0.75)";
-  ctx.lineWidth = 1.3;
+  ctx.strokeStyle = `rgba(165, 243, 252, ${(0.75 + inter.hoverGlow * 0.22).toFixed(3)})`;
+  ctx.lineWidth = 1.3 + inter.hoverGlow * 0.4;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.stroke();
@@ -447,6 +477,7 @@ function drawAlienPlanet(ctx, cx, cy, time, scale, alpha, lowPower, reduced) {
 
 export default function CosmicOrb({ reducedMotion = false }) {
   const containerRef = useRef(null);
+  const hitboxRef = useRef(null);
   const backCanvasRef = useRef(null);
   const planetCanvasRef = useRef(null);
   const frontCanvasRef = useRef(null);
@@ -462,10 +493,11 @@ export default function CosmicOrb({ reducedMotion = false }) {
 
   useEffect(() => {
     const container = containerRef.current;
+    const hitbox = hitboxRef.current;
     const backCanvas = backCanvasRef.current;
     const planetCanvas = planetCanvasRef.current;
     const frontCanvas = frontCanvasRef.current;
-    if (!container || !backCanvas || !planetCanvas || !frontCanvas) return;
+    if (!container || !hitbox || !backCanvas || !planetCanvas || !frontCanvas) return;
 
     const bctx = backCanvas.getContext("2d");
     const pctx = planetCanvas.getContext("2d");
@@ -483,6 +515,25 @@ export default function CosmicOrb({ reducedMotion = false }) {
     let dpr = 1;
     const minFrameMs = lowPower ? 28 : 0;
 
+    const inter = {
+      isHovering: false,
+      isDragging: false,
+      pointerId: null,
+      lastClientX: 0,
+      lastClientY: 0,
+      dragDistance: 0,
+      targetTiltX: BASE_TILT_X,
+      targetTiltZ: BASE_TILT_Z,
+      tiltX: BASE_TILT_X,
+      tiltZ: BASE_TILT_Z,
+      lonOffset: 0,
+      lonVel: 0,
+      hoverGlow: 0,
+      pulseProgress: 1,
+      pulseCount: 0,
+      burstSparks: [],
+    };
+
     const isMotionReduced = () => reducedMotion || osReducedMotion;
 
     const syncSizes = () => {
@@ -498,17 +549,39 @@ export default function CosmicOrb({ reducedMotion = false }) {
       });
     };
 
+    const triggerPulse = () => {
+      inter.pulseProgress = 0;
+      inter.pulseCount += 1;
+      inter.lonVel = clamp(inter.lonVel + 2.4, -7, 7);
+      container.dataset.pulseCount = String(inter.pulseCount);
+
+      const sparkCount = lowPower ? 6 : 10;
+      for (let i = 0; i < sparkCount; i++) {
+        const angle = (i / sparkCount) * Math.PI * 2;
+        inter.burstSparks.push({
+          x: PLANET_CX + Math.cos(angle) * PLANET_RADIUS * 0.45,
+          y: PLANET_CY + Math.sin(angle) * PLANET_RADIUS * 0.45,
+          vx: Math.cos(angle) * (42 + (i % 3) * 18),
+          vy: Math.sin(angle) * (42 + (i % 3) * 18) - 24,
+          life: 0,
+          maxLife: 0.72,
+          size: 1.5 + (i % 3) * 0.45,
+          color: i % 2 === 0 ? [103, 232, 249] : [180, 150, 255],
+        });
+      }
+    };
+
     const drawAllLayers = (time) => {
       const { orbitingParticles, palmSparks } = dataRef.current;
       const reduced = isMotionReduced();
 
-      // Entrance materialization: palm projection -> planet -> rings & particles
       const beamAlpha = reduced ? 1 : easeOutCubic(time / 0.55);
       const holoAlpha = reduced ? 1 : easeOutCubic((time - 0.18) / 0.95);
-      const holoScale = reduced ? 1 : 0.8 + 0.2 * holoAlpha;
+      const holoScale = reduced
+        ? 1
+        : (0.8 + 0.2 * holoAlpha) * (1 + inter.hoverGlow * 0.035);
 
-      // Gentle planetary hovering above the open palm
-      const floatY = reduced ? 0 : Math.sin(time * 1.25) * 4.5;
+      const floatY = reduced ? 0 : Math.sin(time * 1.25) * 4.5 - inter.hoverGlow * 4;
       const cy = PLANET_CY + floatY;
 
       [bctx, pctx, fctx].forEach((ctx) => {
@@ -523,7 +596,10 @@ export default function CosmicOrb({ reducedMotion = false }) {
         const topW = PLANET_RADIUS * holoScale * 1.05;
         const coneGrad = bctx.createLinearGradient(PALM_X, beamBaseY, PLANET_CX, coneTopY);
         coneGrad.addColorStop(0, "rgba(103, 232, 249, 0)");
-        coneGrad.addColorStop(0.14, `rgba(103, 232, 249, ${(0.3 * beamAlpha).toFixed(3)})`);
+        coneGrad.addColorStop(
+          0.14,
+          `rgba(103, 232, 249, ${((0.3 + inter.hoverGlow * 0.12) * beamAlpha).toFixed(3)})`,
+        );
         coneGrad.addColorStop(0.55, `rgba(180, 150, 255, ${(0.14 * beamAlpha).toFixed(3)})`);
         coneGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
 
@@ -536,9 +612,11 @@ export default function CosmicOrb({ reducedMotion = false }) {
         bctx.closePath();
         bctx.fill();
 
-        // Soft glowing emitter ellipse cradled naturally above the cupped palm
         const palmGlow = bctx.createRadialGradient(PALM_X, PALM_Y - 2, 2, PALM_X, PALM_Y - 2, 46);
-        palmGlow.addColorStop(0, `rgba(224, 253, 255, ${(0.48 * beamAlpha).toFixed(3)})`);
+        palmGlow.addColorStop(
+          0,
+          `rgba(224, 253, 255, ${((0.48 + inter.hoverGlow * 0.16) * beamAlpha).toFixed(3)})`,
+        );
         palmGlow.addColorStop(0.5, `rgba(103, 232, 249, ${(0.18 * beamAlpha).toFixed(3)})`);
         palmGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
         bctx.fillStyle = palmGlow;
@@ -547,19 +625,21 @@ export default function CosmicOrb({ reducedMotion = false }) {
         bctx.fill();
       }
 
-      // Compute 3D orbiting particle positions & depth-sort into Back vs Front layers
       const backParticles = [];
       const frontParticles = [];
+      const tiltDeltaX = (inter.tiltX - BASE_TILT_X) * 0.6;
+      const tiltDeltaZ = (inter.tiltZ - BASE_TILT_Z) * 0.6;
+
       if (holoAlpha > 0.02) {
         orbitingParticles.forEach((p) => {
-          const angle = p.angle0 + time * p.speed;
+          const angle = p.angle0 + time * p.speed + inter.lonOffset * 0.55;
           const rotated = rotate3D(
             p.rx * holoScale * Math.cos(angle),
             p.yOffset,
             p.rz * holoScale * Math.sin(angle),
-            p.tiltX,
+            p.tiltX + tiltDeltaX,
             p.tiltY,
-            p.tiltZ,
+            p.tiltZ + tiltDeltaZ,
           );
           const projected = project3D(rotated.x, rotated.y, rotated.z, PLANET_CX, cy);
           const twinkle =
@@ -568,24 +648,49 @@ export default function CosmicOrb({ reducedMotion = false }) {
             ...projected,
             size: p.size * projected.scale,
             color: p.color,
-            alpha: p.baseAlpha * twinkle * holoAlpha,
+            alpha: Math.min(1, p.baseAlpha * twinkle * holoAlpha * (1 + inter.hoverGlow * 0.25)),
           };
           if (rotated.z < 0) backParticles.push(item);
           else frontParticles.push(item);
         });
 
-        drawRingPass(bctx, PLANET_CX, cy, time, "back", holoScale, holoAlpha, lowPower);
+        drawRingPass(bctx, PLANET_CX, cy, time, "back", holoScale, holoAlpha, lowPower, inter);
         backParticles.forEach((item) => {
           drawParticle(bctx, item.x, item.y, item.size, item.color, item.alpha * 0.72, lowPower);
         });
 
-        // --- LAYER 3 (Independent Planet Canvas): Continuously rotating alien surface & atmosphere ---
-        drawAlienPlanet(pctx, PLANET_CX, cy, time, holoScale, holoAlpha, lowPower, reduced);
+        // --- LAYER 3 (Independent Planet Canvas): Interactive rotating alien planet ---
+        drawAlienPlanet(pctx, PLANET_CX, cy, time, holoScale, holoAlpha, lowPower, reduced, inter);
 
-        // --- LAYER 4 (Front Canvas): Cyan/violet front rings, z >= 0 particles & palm rising sparks ---
-        drawRingPass(fctx, PLANET_CX, cy, time, "front", holoScale, holoAlpha, lowPower);
+        // --- LAYER 4 (Front Canvas): Cyan/violet front rings, z >= 0 particles & interactive shockwave ---
+        drawRingPass(fctx, PLANET_CX, cy, time, "front", holoScale, holoAlpha, lowPower, inter);
         frontParticles.forEach((item) => {
           drawParticle(fctx, item.x, item.y, item.size, item.color, item.alpha, lowPower);
+        });
+
+        // Expanding holographic pulse wave on click/tap
+        if (inter.pulseProgress < 1) {
+          const ringR = PLANET_RADIUS * (0.9 + inter.pulseProgress * 1.15);
+          const ringAlpha = (1 - inter.pulseProgress) * 0.78;
+          fctx.save();
+          fctx.strokeStyle = `rgba(103, 232, 249, ${ringAlpha.toFixed(3)})`;
+          fctx.lineWidth = 2.4 * (1 - inter.pulseProgress * 0.6);
+          fctx.beginPath();
+          fctx.arc(PLANET_CX, cy, ringR, 0, Math.PI * 2);
+          fctx.stroke();
+
+          fctx.strokeStyle = `rgba(180, 150, 255, ${(ringAlpha * 0.65).toFixed(3)})`;
+          fctx.lineWidth = 1.4;
+          fctx.beginPath();
+          fctx.ellipse(PLANET_CX, cy, ringR * 1.12, ringR * 0.42, -0.22, 0, Math.PI * 2);
+          fctx.stroke();
+          fctx.restore();
+        }
+
+        // Interactive burst sparks on click/tap
+        inter.burstSparks.forEach((sp) => {
+          const fade = Math.max(0, 1 - sp.life / sp.maxLife);
+          drawParticle(fctx, sp.x, sp.y, sp.size, sp.color, fade * 0.92, lowPower);
         });
       }
 
@@ -593,7 +698,7 @@ export default function CosmicOrb({ reducedMotion = false }) {
         const startY = PALM_Y - 6;
         const travel = startY - (cy - PLANET_RADIUS * 0.4);
         palmSparks.forEach((sp) => {
-          const t = (sp.phase + time * sp.speed) % 1;
+          const t = (sp.phase + time * sp.speed * (1 + inter.hoverGlow * 0.45)) % 1;
           const sy = startY - t * travel;
           const spread = 20 + t * 68;
           const sx =
@@ -603,6 +708,42 @@ export default function CosmicOrb({ reducedMotion = false }) {
           const fade = t < 0.16 ? t / 0.16 : t > 0.72 ? (1 - t) / 0.28 : 1;
           drawParticle(fctx, sx, sy, sp.size, sp.color, fade * beamAlpha * 0.85, lowPower);
         });
+      }
+    };
+
+    const stepPhysics = (dt) => {
+      if (!inter.isDragging) {
+        inter.lonOffset += inter.lonVel * dt;
+        inter.lonVel *= Math.pow(0.08, dt);
+        if (Math.abs(inter.lonVel) < 0.01) inter.lonVel = 0;
+
+        if (!inter.isHovering) {
+          inter.targetTiltX = BASE_TILT_X;
+          inter.targetTiltZ = BASE_TILT_Z;
+        }
+      }
+
+      const tiltEase = Math.min(1, dt * 8.5);
+      inter.tiltX = lerp(inter.tiltX, inter.targetTiltX, tiltEase);
+      inter.tiltZ = lerp(inter.tiltZ, inter.targetTiltZ, tiltEase);
+      inter.hoverGlow = lerp(inter.hoverGlow, inter.isHovering || inter.isDragging ? 1 : 0, tiltEase);
+
+      if (inter.pulseProgress < 1) {
+        inter.pulseProgress = Math.min(1, inter.pulseProgress + dt * 1.45);
+      }
+
+      if (inter.burstSparks.length > 0) {
+        for (let i = inter.burstSparks.length - 1; i >= 0; i--) {
+          const sp = inter.burstSparks[i];
+          sp.life += dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= 0.96;
+          sp.vy *= 0.96;
+          if (sp.life >= sp.maxLife) {
+            inter.burstSparks.splice(i, 1);
+          }
+        }
       }
     };
 
@@ -625,6 +766,7 @@ export default function CosmicOrb({ reducedMotion = false }) {
       lastTimestamp = timestamp;
       elapsed += dt;
 
+      stepPhysics(dt);
       drawAllLayers(elapsed);
       rafId = requestAnimationFrame(tick);
     };
@@ -638,6 +780,120 @@ export default function CosmicOrb({ reducedMotion = false }) {
       if (!rafId) {
         lastTimestamp = 0;
         rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const updateTiltFromStagePoint = (clientX, clientY) => {
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const sx = ((clientX - rect.left) / rect.width) * STAGE_W;
+      const sy = ((clientY - rect.top) / rect.height) * STAGE_H;
+      const nx = clamp((sx - PLANET_CX) / (PLANET_RADIUS * 1.4), -1, 1);
+      const ny = clamp((sy - PLANET_CY) / (PLANET_RADIUS * 1.4), -1, 1);
+      inter.targetTiltZ = BASE_TILT_Z + nx * 0.28;
+      inter.targetTiltX = BASE_TILT_X - ny * 0.26;
+    };
+
+    const onStagePointerMove = (event) => {
+      if (inter.isDragging) return;
+      if (event.pointerType === "mouse") {
+        updateTiltFromStagePoint(event.clientX, event.clientY);
+        if (isMotionReduced()) {
+          inter.tiltX = inter.targetTiltX;
+          inter.tiltZ = inter.targetTiltZ;
+          drawAllLayers(0);
+        }
+      }
+    };
+
+    const onStagePointerLeave = () => {
+      if (inter.isDragging) return;
+      inter.isHovering = false;
+      inter.targetTiltX = BASE_TILT_X;
+      inter.targetTiltZ = BASE_TILT_Z;
+      container.dataset.hovering = "false";
+    };
+
+    const onHitboxPointerEnter = () => {
+      inter.isHovering = true;
+      container.dataset.hovering = "true";
+    };
+
+    const onHitboxPointerLeave = () => {
+      if (!inter.isDragging) {
+        inter.isHovering = false;
+        container.dataset.hovering = "false";
+      }
+    };
+
+    const onHitboxPointerDown = (event) => {
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      inter.isDragging = true;
+      inter.isHovering = true;
+      inter.pointerId = event.pointerId;
+      inter.lastClientX = event.clientX;
+      inter.lastClientY = event.clientY;
+      inter.dragDistance = 0;
+      hitbox.classList.add("is-dragging");
+      container.dataset.dragging = "true";
+      hitbox.setPointerCapture?.(event.pointerId);
+    };
+
+    const onHitboxPointerMove = (event) => {
+      if (!inter.isDragging || event.pointerId !== inter.pointerId) return;
+      const dx = event.clientX - inter.lastClientX;
+      const dy = event.clientY - inter.lastClientY;
+      inter.lastClientX = event.clientX;
+      inter.lastClientY = event.clientY;
+      inter.dragDistance += Math.hypot(dx, dy);
+
+      const lonDelta = dx * 0.016;
+      inter.lonOffset += lonDelta;
+      inter.lonVel = clamp(dx * 0.28, -8, 8);
+      inter.targetTiltX = clamp(inter.targetTiltX + dy * 0.0045, -0.45, 0.85);
+
+      if (isMotionReduced()) {
+        inter.tiltX = inter.targetTiltX;
+        drawAllLayers(0);
+      }
+    };
+
+    const finishDrag = (event, allowPulse) => {
+      if (!inter.isDragging || (event && event.pointerId !== inter.pointerId)) return;
+      inter.isDragging = false;
+      hitbox.classList.remove("is-dragging");
+      container.dataset.dragging = "false";
+      if (event && hitbox.hasPointerCapture?.(event.pointerId)) {
+        hitbox.releasePointerCapture(event.pointerId);
+      }
+      if (allowPulse && inter.dragDistance < 7) {
+        triggerPulse();
+        if (isMotionReduced()) {
+          inter.lonOffset += 0.35;
+          drawAllLayers(0);
+        }
+      }
+    };
+
+    const onHitboxPointerUp = (event) => finishDrag(event, true);
+    const onHitboxPointerCancel = (event) => finishDrag(event, false);
+
+    const onHitboxKeyDown = (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        triggerPulse();
+        if (isMotionReduced()) {
+          inter.lonOffset += 0.45;
+          drawAllLayers(0);
+        }
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const dir = event.key === "ArrowRight" ? 1 : -1;
+        inter.lonOffset += dir * 0.36;
+        inter.lonVel = dir * 2.2;
+        if (isMotionReduced()) {
+          drawAllLayers(0);
+        }
       }
     };
 
@@ -670,12 +926,31 @@ export default function CosmicOrb({ reducedMotion = false }) {
     const handleVisibilityChange = () => syncLoopState();
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
+    container.addEventListener("pointermove", onStagePointerMove);
+    container.addEventListener("pointerleave", onStagePointerLeave);
+    hitbox.addEventListener("pointerenter", onHitboxPointerEnter);
+    hitbox.addEventListener("pointerleave", onHitboxPointerLeave);
+    hitbox.addEventListener("pointerdown", onHitboxPointerDown);
+    hitbox.addEventListener("pointermove", onHitboxPointerMove);
+    hitbox.addEventListener("pointerup", onHitboxPointerUp);
+    hitbox.addEventListener("pointercancel", onHitboxPointerCancel);
+    hitbox.addEventListener("keydown", onHitboxKeyDown);
+
     return () => {
       stopLoop();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       motionQuery.removeEventListener("change", handleMotionChange);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      container.removeEventListener("pointermove", onStagePointerMove);
+      container.removeEventListener("pointerleave", onStagePointerLeave);
+      hitbox.removeEventListener("pointerenter", onHitboxPointerEnter);
+      hitbox.removeEventListener("pointerleave", onHitboxPointerLeave);
+      hitbox.removeEventListener("pointerdown", onHitboxPointerDown);
+      hitbox.removeEventListener("pointermove", onHitboxPointerMove);
+      hitbox.removeEventListener("pointerup", onHitboxPointerUp);
+      hitbox.removeEventListener("pointercancel", onHitboxPointerCancel);
+      hitbox.removeEventListener("keydown", onHitboxKeyDown);
     };
   }, [reducedMotion]);
 
@@ -683,14 +958,12 @@ export default function CosmicOrb({ reducedMotion = false }) {
     <div
       ref={containerRef}
       className="art hero-portrait-stage is-cutout"
-      role="img"
-      aria-label="Portrait of Jatin Rabha looking toward a rotating glowing sci-fi planet with cyan and violet rings hovering above his open palm"
     >
       {/* Layer 1: Stationary isolated portrait & upward open palm (zero stretching or facial animation) */}
       <img
         className="hero-portrait-img"
         src={heroPortraitCutoutUrl}
-        alt=""
+        alt="Portrait of Jatin Rabha looking toward a glowing holographic planet above his open palm"
         width={1030}
         height={890}
         decoding="async"
@@ -702,6 +975,14 @@ export default function CosmicOrb({ reducedMotion = false }) {
       <canvas ref={planetCanvasRef} className="hero-holo-canvas layer-planet" aria-hidden="true" />
       {/* Layer 4: Front cyan/violet rings, revolving particles, & palm sparks */}
       <canvas ref={frontCanvasRef} className="hero-holo-canvas layer-front" aria-hidden="true" />
+      {/* Interactive circular hit-zone aligned with the floating globe over the palm */}
+      <div
+        ref={hitboxRef}
+        className="hero-globe-hitbox"
+        role="button"
+        tabIndex={0}
+        aria-label="Interactive holographic planet: drag to spin, click or press Enter to trigger a holographic pulse"
+      />
     </div>
   );
 }

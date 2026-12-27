@@ -485,7 +485,7 @@ export default function ContactForm() {
               <textarea
                 id="contact-message"
                 name="message"
-                rows={5}
+                rows={3}
                 autoCapitalize="sentences"
                 enterKeyHint="enter"
                 required
