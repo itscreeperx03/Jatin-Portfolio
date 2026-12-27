@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 195" role="img" aria-label="Illustration of a ballot entering a voting box">
+  <defs>
+    <linearGradient id="front" x2="1" y2="1">
+      <stop stop-color="#9c76ed"/>
+      <stop offset="1" stop-color="#53358e"/>
+    </linearGradient>
+    <linearGradient id="top" x2="1" y2="1">
+      <stop stop-color="#d9c3ff"/>
+      <stop offset="1" stop-color="#9971e8"/>
+    </linearGradient>
+    <style>
+      .ballot-float {
+        animation: ballotBob 3.6s ease-in-out infinite;
+      }
+      .shadow-pulse {
+        transform-origin: 147px 171px;
+        animation: shadowScale 3.6s ease-in-out infinite;
+      }
+      @keyframes ballotBob {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+      @keyframes shadowScale {
+        0%, 100% { transform: scale(1); opacity: .5; }
+        50% { transform: scale(.96); opacity: .38; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ballot-float, .shadow-pulse {
+          animation: none;
+        }
+      }
+    </style>
+  </defs>
+  <ellipse class="shadow-pulse" cx="147" cy="171" rx="105" ry="13" fill="#0c0813" opacity=".5"/>
+  <path d="M64 99 146 76 229 100 147 127Z" fill="url(#top)" stroke="#d2b9ff"/>
+  <path d="M64 99 147 127 147 177 64 149Z" fill="url(#front)" stroke="#a17ce7"/>
+  <path d="M147 127 229 100 229 150 147 177Z" fill="#513483" stroke="#805bb8"/>
+  <path d="m112 99 40-11 26 8-40 12Z" fill="#302047"/>
+  <g class="ballot-float">
+    <g transform="rotate(-13 145 68)">
+      <rect x="117" y="17" width="57" height="78" rx="5" fill="#f1e8ff" stroke="#b79af1" stroke-width="2"/>
+      <rect x="127" y="35" width="15" height="15" rx="3" fill="#a27aec"/>
+      <path d="m130 42 4 4 7-9" fill="none" stroke="#fff" stroke-width="2.5"/>
+      <path d="M127 61h35m-35 8h27m-27 8h32" stroke="#aa91ce" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+  <path d="m80 127 31 10m-31-3 22 8" stroke="#c9b0ff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+</svg>

@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Responsive & Reduced-Motion Overrides
+   ========================================================================== */
+
+@media (max-width: 980px) {
+  .grid,
+  .projects-grid,
+  .contact-socials-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .featured {
+    grid-column: 1 / -1;
+  }
+
+  .featured .project-art {
+    height: 150px;
+  }
+
+  .featured-live {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .featured-live-visual {
+    border-left: 0;
+    border-top: 1px solid var(--border-project-art);
+    min-height: 190px;
+  }
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    padding: 0 var(--container-padding-mobile);
+  }
+
+  .nav {
+    height: var(--nav-height-mobile);
+    margin: 0 calc(-1 * var(--container-padding-mobile));
+    padding: 0 var(--container-padding-mobile);
+  }
+
+  .links {
+    gap: 14px;
+    font-size: 13px;
+  }
+
+  .contact-link {
+    padding: 7px 13px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 30px 25px 14px;
+    margin-top: 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(46px, 10vw, 72px);
+  }
+
+  .hero p {
+    font-size: 16px;
+  }
+
+  .hero-art-wrap,
+  .art {
+    max-width: 230px;
+    height: auto;
+    margin: 5px auto 0;
+  }
+
+  .bottom,
+  .contact-emails-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .small,
+  .card-body,
+  .bottom .card,
+  .project-card,
+  .contact-card,
+  .featured-live-body,
+  .showcase-body,
+  .featured-body {
+    padding: 19px;
+  }
+
+  .featured-live-visual {
+    padding: 18px;
+  }
+
+  .section {
+    margin-top: 30px;
+    scroll-margin-top: calc(var(--nav-height-mobile) + 14px);
+  }
+
+  .section-note {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid,
+  .projects-grid,
+  .contact-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .featured {
+    grid-column: auto;
+  }
+
+  .contact-form-card {
+    padding: 19px;
+  }
+
+  .contact-submit-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .contact-socials-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .brand-name {
+    display: none;
+  }
+
+  .footer {
+    flex-direction: column;
+  }
+
+  .links {
+    gap: 12px;
+  }
+
+  .hero h1 {
+    font-size: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

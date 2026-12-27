@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Design Tokens
+   Centralized variables for colors, typography, spacing, radii, and motion.
+   ========================================================================== */
+
+:root {
+  /* Surface & background palette */
+  --bg-page: #101014;
+  --bg-surface: #19181f;
+  --bg-surface-elevated: #22202a;
+  --bg-surface-subtle: #22212a;
+  --bg-dialog: #201d28;
+  --bg-dialog-close: #302a39;
+  --bg-nav-scrolled: rgba(16, 16, 20, 0.82);
+
+  /* Text palette */
+  --text-primary: #f5f3fa;
+  --text-strong: #f7f3ff;
+  --text-nav: #f3eefb;
+  --text-secondary: #c2bdcc;
+  --text-muted-light: #b8b5c4;
+  --text-body-card: #b6b1c0;
+  --text-chip: #cbc5d4;
+  --text-note: #a29dad;
+  --text-muted: #a7a0b2;
+  --text-footer: #928b9e;
+  --text-dialog: #c2bbcd;
+
+  /* Accent palette */
+  --accent-primary: #b496ff;
+  --accent-bright: #c7adff;
+  --accent-soft: #c6adff;
+  --accent-heading: #b99bff;
+  --accent-mark: #a787ff;
+  --accent-dot: #b797ff;
+  --accent-glow: #ad82ff;
+  --accent-focus: #c3a5ff;
+  --accent-link: #c3a8ff;
+  --accent-tag-text: #d0baff;
+  --accent-icon: #c8afff;
+  --accent-ink: #181123;
+  --accent-mark-ink: #191124;
+
+  /* Borders */
+  --border-subtle: #29282f;
+  --border-card: #302e38;
+  --border-footer: #302d36;
+  --border-hero: #34303e;
+  --border-project-art: #37303e;
+  --border-chip: #393541;
+  --border-button: #484351;
+  --border-contact: #494452;
+  --border-tag: #4b3b65;
+  --border-dialog: #4a405b;
+  --border-hover: rgba(195, 165, 255, 0.36);
+
+  /* Component backgrounds */
+  --bg-tag: #2b213a;
+  --bg-iconbox: #30243f;
+
+  /* Layout & spacing */
+  --container-max: 1180px;
+  --container-padding-x: 34px;
+  --container-padding-mobile: 18px;
+  --nav-height: 82px;
+  --nav-height-mobile: 68px;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 22px;
+  --radius-xl: 26px;
+  --radius-pill: 30px;
+
+  /* Typography */
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Shadows */
+  --shadow-card-hover: 0 18px 42px rgba(7, 5, 14, 0.45), 0 0 0 1px rgba(180, 150, 255, 0.14);
+  --shadow-dialog: 0 24px 80px rgba(0, 0, 0, 0.55);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 180ms;
+  --duration-base: 300ms;
+  --duration-slow: 650ms;
+}
