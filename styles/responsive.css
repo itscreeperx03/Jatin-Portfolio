@@ -631,8 +631,15 @@
   }
 
   .planet-landing-ring,
-  .card::after {
+  .card::after,
+  .drone-trail {
     display: none;
+  }
+
+  .companion-drone-float,
+  .drone-rotor-hub,
+  .drone-optic-eye {
+    animation: none !important;
   }
 
   *,

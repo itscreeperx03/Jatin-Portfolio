@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import AboutSection from "./components/AboutSection";
 import BubbleShooterSection from "./components/BubbleShooterSection";
+import CompanionDrone from "./components/CompanionDrone";
 import ContactSection from "./components/ContactSection";
 import CosmicLoader from "./components/CosmicLoader";
 import Footer from "./components/Footer";
@@ -131,6 +132,8 @@ export default function App() {
         isVisible={showLoader}
         onFinish={() => setShowLoader(false)}
       />
+
+      <CompanionDrone isReady={!showLoader} />
 
       <motion.div
         className="wrap"
