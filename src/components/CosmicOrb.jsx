@@ -349,11 +349,20 @@ function drawAlienPlanet(ctx, cx, cy, time, scale, alpha, lowPower, reduced) {
 
     if (visible < 2) continue;
     ctx.beginPath();
-    pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+    // Smooth closed spline through polygon midpoints for organic alien landforms
+    const lastPt = pts[pts.length - 1];
+    const firstMidX = (lastPt.x + pts[0].x) * 0.5;
+    const firstMidY = (lastPt.y + pts[0].y) * 0.5;
+    ctx.moveTo(firstMidX, firstMidY);
+    for (let idx = 0; idx < pts.length; idx++) {
+      const curr = pts[idx];
+      const next = pts[(idx + 1) % pts.length];
+      ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + next.x) * 0.5, (curr.y + next.y) * 0.5);
+    }
     ctx.closePath();
-    ctx.fillStyle = `rgba(${poly.color[0]}, ${poly.color[1]}, ${poly.color[2]}, 0.56)`;
+    ctx.fillStyle = `rgba(${poly.color[0]}, ${poly.color[1]}, ${poly.color[2]}, 0.52)`;
     ctx.fill();
-    ctx.strokeStyle = `rgba(${poly.rim[0]}, ${poly.rim[1]}, ${poly.rim[2]}, 0.72)`;
+    ctx.strokeStyle = `rgba(${poly.rim[0]}, ${poly.rim[1]}, ${poly.rim[2]}, 0.65)`;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
@@ -509,30 +518,32 @@ export default function CosmicOrb({ reducedMotion = false }) {
 
       // --- LAYER 2 (Back Canvas): Palm holographic projection beam + back rings + z < 0 particles ---
       if (beamAlpha > 0.02) {
-        const coneTopY = cy + PLANET_RADIUS * holoScale * 0.2;
+        const beamBaseY = PALM_Y + 6;
+        const coneTopY = cy + PLANET_RADIUS * holoScale * 0.16;
         const topW = PLANET_RADIUS * holoScale * 1.05;
-        const coneGrad = bctx.createLinearGradient(PALM_X, PALM_Y, PLANET_CX, coneTopY);
-        coneGrad.addColorStop(0, `rgba(103, 232, 249, ${(0.34 * beamAlpha).toFixed(3)})`);
-        coneGrad.addColorStop(0.45, `rgba(180, 150, 255, ${(0.14 * beamAlpha).toFixed(3)})`);
+        const coneGrad = bctx.createLinearGradient(PALM_X, beamBaseY, PLANET_CX, coneTopY);
+        coneGrad.addColorStop(0, "rgba(103, 232, 249, 0)");
+        coneGrad.addColorStop(0.14, `rgba(103, 232, 249, ${(0.3 * beamAlpha).toFixed(3)})`);
+        coneGrad.addColorStop(0.55, `rgba(180, 150, 255, ${(0.14 * beamAlpha).toFixed(3)})`);
         coneGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
 
         bctx.fillStyle = coneGrad;
         bctx.beginPath();
-        bctx.moveTo(PALM_X - 38, PALM_Y);
+        bctx.moveTo(PALM_X - 42, beamBaseY);
         bctx.lineTo(PLANET_CX - topW, coneTopY);
         bctx.lineTo(PLANET_CX + topW, coneTopY);
-        bctx.lineTo(PALM_X + 38, PALM_Y);
+        bctx.lineTo(PALM_X + 42, beamBaseY);
         bctx.closePath();
         bctx.fill();
 
-        // Subtle glowing emitter ellipse right above the palm
-        const palmGlow = bctx.createRadialGradient(PALM_X, PALM_Y - 2, 2, PALM_X, PALM_Y - 2, 42);
-        palmGlow.addColorStop(0, `rgba(224, 253, 255, ${(0.55 * beamAlpha).toFixed(3)})`);
-        palmGlow.addColorStop(0.5, `rgba(103, 232, 249, ${(0.22 * beamAlpha).toFixed(3)})`);
+        // Soft glowing emitter ellipse cradled naturally above the cupped palm
+        const palmGlow = bctx.createRadialGradient(PALM_X, PALM_Y - 2, 2, PALM_X, PALM_Y - 2, 46);
+        palmGlow.addColorStop(0, `rgba(224, 253, 255, ${(0.48 * beamAlpha).toFixed(3)})`);
+        palmGlow.addColorStop(0.5, `rgba(103, 232, 249, ${(0.18 * beamAlpha).toFixed(3)})`);
         palmGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
         bctx.fillStyle = palmGlow;
         bctx.beginPath();
-        bctx.ellipse(PALM_X, PALM_Y - 2, 42, 14, 0, 0, Math.PI * 2);
+        bctx.ellipse(PALM_X, PALM_Y - 2, 46, 14, 0, 0, Math.PI * 2);
         bctx.fill();
       }
 

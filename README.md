@@ -1,6 +1,6 @@
 # Jatin Rabha Portfolio
 
-A responsive developer portfolio built with **React**, **Vite**, and **Framer Motion** animations, featuring an interactive space-journey About section, **Space Bubble Shooter** mini-game, and direct contact form powered by **Cloudflare Pages Functions** + **Resend**.
+A responsive developer portfolio built with **React**, **Vite**, and **Framer Motion**, featuring an isolated portrait + rotating sci-fi planet Hero centerpiece, interactive space-journey About section, **Space Bubble Shooter** mini-game, and direct email delivery via **Cloudflare Workers** + **Resend**.
 
 ## Run locally
 
@@ -11,47 +11,44 @@ npm install
 npm run dev
 ```
 
-Preview the production build locally via Vite (`npm run preview`) or the Node server (`npm start`):
+Preview the production build locally via Vite (`npm run preview`) or the built-in Node server (`npm start`):
 
 ```bash
 npm run build
 npm start
 ```
 
-If you have Wrangler installed, you can also test the exact Cloudflare Pages build and Functions locally:
+If you have Wrangler installed, you can test the exact Cloudflare Workers build (`worker/index.js` + `dist/` Static Assets) locally:
 
 ```bash
 npm run build
-npx wrangler pages dev dist
+npx wrangler dev
 ```
 
-## Deploying to Cloudflare Pages (GitHub Integration)
+## Deploying to Cloudflare Workers (GitHub Integration)
 
-This repository is ready for zero-config **Cloudflare Pages** deployment via GitHub:
+This repository is configured for **Cloudflare Workers with Static Assets** (`wrangler.toml` + `worker/index.js`):
 
 1. **Connect Repository:**
-   - Open the [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+   - Open the [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Import a repository** (GitHub).
    - Select your GitHub account and choose `Jatin-Portfolio`.
-2. **Configure Build Settings:**
-   - **Framework preset:** `None` (or `Vite`)
+2. **Configure Build & Deploy Commands:**
    - **Production branch:** `main`
    - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
+   - **Deploy command:** `npx wrangler deploy`
    - **Root directory:** `/` (leave empty)
-3. **Configure Environment Variables (Contact Form Email Delivery):**
-   In **Settings → Environment variables** (add for both **Production** and **Preview** if desired):
+3. **Configure Secrets & Environment Variables (Contact Form Email Delivery):**
+   In **Worker → Settings → Variables and Secrets**:
    - `RESEND_API_KEY` *(Secret)*: Your Resend API key from [resend.com/api-keys](https://resend.com/api-keys).
-   - `CONTACT_FROM_EMAIL`: Sender address verified in Resend (for example `Portfolio Contact <contact@yourdomain.com>`, or `Portfolio Contact <onboarding@resend.dev>` for initial Resend testing).
-   - `CONTACT_TO_EMAIL`: Recipient inbox (`itscreeperx03@gmail.com`).
+   - `CONTACT_FROM_EMAIL` *(Text variable)*: Sender address verified in Resend (for example `Portfolio Contact <contact@yourdomain.com>`, or `Portfolio Contact <onboarding@resend.dev>` for initial Resend testing).
+   - `CONTACT_TO_EMAIL` *(Text variable)*: `itscreeperx03@gmail.com`.
 4. **Deploy:**
-   - Click **Save and Deploy**. Every future `git push` to `main` automatically triggers a new production build, updates static edge assets (`dist/`), and publishes the Cloudflare Pages Functions (`functions/api/contact.js` and `functions/api/health.js`).
+   - Click **Save and Deploy**. Every future push to `main` builds `dist/`, uploads static edge assets, and publishes `worker/index.js`.
 
-### How Cloudflare Pages Routing & Caching Are Configured
-- **`functions/api/contact.js`**: Cloudflare Pages Function handling `POST /api/contact` using Web-standard `Request`/`Response` APIs (`server/contactCore.js`) for validation, honeypot/timing spam checks, rate limiting (`CF-Connecting-IP`), and Resend API delivery.
-- **`functions/api/health.js`**: Cloudflare Pages Function handling `GET /api/health` (`emailConfigured` status check).
-- **`public/_routes.json`**: Routes only `/api/*` through Pages Functions so static HTML, JS, CSS, and SVG assets serve directly from Cloudflare’s edge cache.
-- **`public/_headers`**: Applies immutable 1-year caching to hashed `/assets/*` bundles, `must-revalidate` caching to `/` and `/index.html`, and standard security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
-- **SPA Refreshes:** Because `dist/` intentionally omits a static `404.html`, Cloudflare Pages automatically serves `/index.html` cleanly on unknown paths and page refreshes while keeping root-relative `/assets/*` URLs working reliably.
+### How Cloudflare Workers Routing & Caching Are Configured
+- **`wrangler.toml`**: Configures `main = "worker/index.js"`, `[assets]` (`directory = "./dist"`, `binding = "ASSETS"`), `not_found_handling = "single-page-application"` for client-side SPA refreshes, and `run_worker_first = ["/api/*"]` so API routes invoke the Worker directly while static HTML, JS, CSS, and WebP/SVG assets serve directly from Cloudflare’s edge network.
+- **`worker/index.js`**: Handles `POST /api/contact` (via `server/contactCore.js`, zero `node:*` built-ins), `GET /api/health`, API 404s, and fallback asset delegation to `env.ASSETS.fetch(request)`.
+- **`public/_headers`**: Applies 1-year immutable caching to hashed `/assets/*` bundles, `must-revalidate` to `/` and `/index.html`, and standard security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`).
 
 ## Local Email Configuration (`.env`)
 
@@ -74,25 +71,22 @@ Jatin-Portfolio/
 ├── index.html                  # HTML entry point for Vite
 ├── package.json                # npm scripts and React / Framer Motion dependencies
 ├── vite.config.js              # Vite build chunking & dev/preview API middleware
-├── wrangler.toml               # Cloudflare Pages configuration (`dist` output)
+├── wrangler.toml               # Cloudflare Workers + Static Assets (`dist`) configuration
 ├── server.js                   # Optional standalone Node production server
+├── worker/
+│   └── index.js                # Cloudflare Worker (`fetch` handler for `/api/*` & `env.ASSETS`)
 ├── public/
-│   ├── _headers                # Cloudflare Pages cache & security headers
-│   └── _routes.json            # Route only `/api/*` through Pages Functions
-├── functions/
-│   └── api/
-│       ├── contact.js          # Cloudflare Pages Function (`POST /api/contact`)
-│       └── health.js           # Cloudflare Pages Function (`GET /api/health`)
+│   └── _headers                # Edge caching & security headers for Workers Static Assets
 ├── server/
 │   ├── contactCore.js          # Pure Web-runtime validation, spam guard, & Resend builder
 │   └── contactService.js       # Node/Vite wrapper around contactCore.js
 ├── assets/
-│   └── images/                 # Favicon and SVG illustrations
+│   └── images/                 # WebP portrait cutout, favicon, & SVG illustrations
 ├── styles/
 │   ├── tokens.css              # Design tokens (colors, spacing, radii, motion)
 │   ├── base.css                # Reset, typography, focus states, layout wrap
 │   ├── components.css          # Navigation, hero, cards, modal, arcade, form, footer
-│   ├── animations.css          # Shared motion styling & hover sheen
+│   ├── animations.css          # Shared motion styling & layered portrait/planet styles
 │   └── responsive.css          # Responsive mobile/tablet/landscape & reduced-motion rules
 └── src/
     ├── main.jsx                # React root mount & stylesheet imports
@@ -101,5 +95,5 @@ Jatin-Portfolio/
     ├── game/                   # Pure bubble shooter engine & Web Audio synth effects
     ├── motion/                 # Shared Framer Motion springs, easings, & variants
     ├── utils/                  # Device performance helpers
-    └── components/             # UI sections, 3D cosmic orb, loader, modals, & form
+    └── components/             # UI sections, hologram planet, cockpit loader, modals, & form
 ```
