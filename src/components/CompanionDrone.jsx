@@ -21,8 +21,8 @@ function lerp(a, b, t) {
  * Computes the active section and smooth viewport hover Y target based on scroll position.
  */
 function measureTarget(viewportH, scrollDelta) {
-  const safeMinY = 108;
-  const safeMaxY = Math.max(safeMinY + 60, viewportH - 114);
+  const safeMinY = 104;
+  const safeMaxY = Math.max(safeMinY + 60, viewportH - 128);
   const anchorLine = viewportH * 0.36;
 
   let activeIdx = 0;
@@ -78,7 +78,7 @@ export default function CompanionDrone({ isReady = true }) {
   const [flightDir, setFlightDir] = useState("idle");
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1240px)");
+    const mq = window.matchMedia("(min-width: 1260px)");
     const sync = () => setDesktopWide(mq.matches);
     sync();
     mq.addEventListener("change", sync);
