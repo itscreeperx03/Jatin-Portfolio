@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  buildEmailPayload,
   getRequestClientIp,
   processContactSubmission,
   resetRateLimiter,
@@ -9,13 +8,14 @@ import {
 } from "./contactCore.js";
 
 export {
-  buildEmailPayload,
   processContactSubmission,
   resetRateLimiter,
   validateContactPayload,
 };
 
-/** Loads local `.env` key-value pairs into process.env without overwriting existing vars. */
+const DEFAULT_LOCAL_DB_PATH = path.join(process.cwd(), ".vite", "contact-messages.json");
+
+/** Loads optional `.env` key-value pairs into process.env without overwriting existing vars. */
 export function loadLocalEnv(rootDir = process.cwd()) {
   const envPath = path.join(rootDir, ".env");
   if (!fs.existsSync(envPath)) return;
@@ -39,6 +39,60 @@ export function loadLocalEnv(rootDir = process.cwd()) {
     if (!(key in process.env)) {
       process.env[key] = value;
     }
+  }
+}
+
+/**
+ * Lightweight local D1-compatible adapter for `npm run dev` / `npm start` testing
+ * outside Wrangler. Stores submitted rows as JSON records matching D1 columns.
+ */
+export function createLocalFileD1(dbFilePath = DEFAULT_LOCAL_DB_PATH) {
+  const readRows = () => {
+    try {
+      if (!fs.existsSync(dbFilePath)) return [];
+      const parsed = JSON.parse(fs.readFileSync(dbFilePath, "utf8"));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  return {
+    prepare(sql) {
+      if (!/INSERT\s+INTO\s+contact_messages/i.test(sql)) {
+        throw new Error(`Unsupported local D1 query: ${sql}`);
+      }
+      let bound = [];
+      const runner = {
+        bind(...params) {
+          bound = params;
+          return runner;
+        },
+        async run() {
+          const [name, email, subject, message, submitted_at] = bound;
+          const rows = readRows();
+          const nextId = rows.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0) + 1;
+          rows.push({ id: nextId, name, email, subject, message, submitted_at });
+          fs.mkdirSync(path.dirname(dbFilePath), { recursive: true });
+          fs.writeFileSync(dbFilePath, JSON.stringify(rows, null, 2));
+          return {
+            success: true,
+            meta: { last_row_id: nextId, changes: 1 },
+          };
+        },
+      };
+      return runner;
+    },
+  };
+}
+
+export function readLocalStoredMessages(dbFilePath = DEFAULT_LOCAL_DB_PATH) {
+  try {
+    if (!fs.existsSync(dbFilePath)) return [];
+    const parsed = JSON.parse(fs.readFileSync(dbFilePath, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
   }
 }
 
@@ -113,10 +167,11 @@ export async function handleContactHttp(req, res, options = {}) {
     return;
   }
 
+  const db = "db" in options ? options.db : createLocalFileD1();
   const result = await processContactSubmission(body, {
     clientIp: getClientIp(req),
-    env: process.env,
-    ...options,
+    db,
+    ...(options.now !== undefined ? { now: options.now } : {}),
   });
   sendJson(res, result.status, result.body);
 }

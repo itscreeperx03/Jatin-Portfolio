@@ -33,7 +33,7 @@
 }
 
 .hero-portrait-wrap {
-  max-width: 500px;
+  max-width: 485px;
 }
 
 .hero .art {
@@ -43,8 +43,8 @@
 .hero-portrait-stage {
   position: relative;
   width: 100%;
-  max-width: 500px;
-  aspect-ratio: 5 / 4;
+  max-width: 485px;
+  aspect-ratio: 515 / 445;
   overflow: visible;
 }
 

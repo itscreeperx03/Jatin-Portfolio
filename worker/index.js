@@ -60,7 +60,7 @@ async function handleContactRequest(request, env) {
 
   const result = await processContactSubmission(body, {
     clientIp: getRequestClientIp(request.headers),
-    env: env || {},
+    db: env?.DB ?? null,
   });
 
   return jsonResponse(result.body, result.status);
@@ -78,7 +78,7 @@ function handleHealthRequest(request, env) {
   const payload = {
     status: "ok",
     runtime: "cloudflare-workers",
-    emailConfigured: Boolean(String(env?.RESEND_API_KEY || "").trim()),
+    d1Configured: Boolean(env?.DB && typeof env.DB.prepare === "function"),
   };
 
   if (request.method === "HEAD") {
@@ -95,9 +95,7 @@ function handleHealthRequest(request, env) {
 }
 
 /**
- * Cloudflare Worker entrypoint with Static Assets binding (`env.ASSETS`).
- * `/api/*` requests execute in the Worker first (`run_worker_first = ["/api/*"]`),
- * while static frontend assets and SPA routes are served via Cloudflare edge assets.
+ * Cloudflare Worker entrypoint with Static Assets (`env.ASSETS`) and D1 (`env.DB`).
  */
 export default {
   async fetch(request, env) {

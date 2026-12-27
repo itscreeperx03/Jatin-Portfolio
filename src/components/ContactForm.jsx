@@ -197,7 +197,7 @@ export default function ContactForm() {
       if (!response.ok || data?.ok !== true) {
         triggerErrorState(
           data?.error ||
-            "Unable to send your message right now. Please try again or email itscreeperx03@gmail.com directly.",
+            "Unable to save your message right now. Please try again or email itscreeperx03@gmail.com directly.",
           data?.fieldErrors || null,
         );
         return;
@@ -209,11 +209,11 @@ export default function ContactForm() {
       startedAtRef.current = Date.now();
       setStatus("success");
       setFeedback(
-        `Message sent! Thank you for reaching out — I’ll reply to ${senderEmail} soon.`,
+        `Message saved! Thank you for reaching out — I’ll review it and reply to ${senderEmail} soon.`,
       );
     } catch {
       triggerErrorState(
-        "Network error while sending your message. Please check your connection or email itscreeperx03@gmail.com directly.",
+        "Network error while saving your message. Please check your connection or email itscreeperx03@gmail.com directly.",
       );
     }
   };
@@ -245,7 +245,7 @@ export default function ContactForm() {
             <span className="tag">Direct Message</span>
             <h3 id="contact-form-title">Send me a message</h3>
             <p className="contact-card-note">
-              Send a message straight to my inbox without opening an email app.
+              Leave a message directly here — saved safely for review without opening an email app.
             </p>
           </div>
         </div>
@@ -575,12 +575,12 @@ export default function ContactForm() {
               {isSubmitting ? (
                 <>
                   <span className="contact-spinner" aria-hidden="true" />
-                  <span>Sending message...</span>
+                  <span>Saving message...</span>
                 </>
               ) : status === "success" ? (
                 <>
                   <span aria-hidden="true">✓</span>
-                  <span>Message Sent</span>
+                  <span>Message Saved</span>
                 </>
               ) : (
                 <>
@@ -597,7 +597,7 @@ export default function ContactForm() {
             </motion.button>
 
             <span className="contact-form-hint">
-              Delivered directly to <code>itscreeperx03@gmail.com</code>
+              Saved safely in Cloudflare D1 · Replies sent to your email
             </span>
           </div>
         </form>

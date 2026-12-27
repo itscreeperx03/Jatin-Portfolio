@@ -2,15 +2,15 @@ import { useEffect, useRef } from "react";
 import heroPortraitCutoutUrl from "../../assets/images/hero-portrait-cutout.webp";
 import { isLowPowerDevice } from "../utils/devicePerf";
 
-const STAGE_W = 600;
-const STAGE_H = 480;
+const STAGE_W = 515;
+const STAGE_H = 445;
 
-// Sci-fi planet center positioned naturally above the open palm in 600x480 stage
-const PLANET_CX = 156;
-const PLANET_CY = 198;
+// Sci-fi planet center positioned directly over the open palm in 515x445 stage
+const PLANET_CX = 192;
+const PLANET_CY = 190;
 const PLANET_RADIUS = 84;
-const PALM_X = 156;
-const PALM_Y = 328;
+const PALM_X = 192;
+const PALM_Y = 314;
 const FOV = 520;
 const DEG = Math.PI / 180;
 
@@ -691,8 +691,8 @@ export default function CosmicOrb({ reducedMotion = false }) {
         className="hero-portrait-img"
         src={heroPortraitCutoutUrl}
         alt=""
-        width={1200}
-        height={960}
+        width={1030}
+        height={890}
         decoding="async"
         fetchPriority="high"
       />

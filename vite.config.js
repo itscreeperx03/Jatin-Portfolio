@@ -11,7 +11,7 @@ function attachApiMiddleware(middlewares) {
     sendJson(res, 200, {
       status: "ok",
       runtime: "vite",
-      emailConfigured: Boolean((process.env.RESEND_API_KEY || "").trim()),
+      d1Configured: true,
     });
   });
 }

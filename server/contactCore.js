@@ -1,22 +1,9 @@
-const DEFAULT_TO_EMAIL = "itscreeperx03@gmail.com";
-const DEFAULT_FROM_EMAIL = "Portfolio Contact <onboarding@resend.dev>";
-const DEFAULT_RESEND_URL = "https://api.resend.com/emails";
-
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MIN_FORM_FILL_MS = 1500;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 
 const ipHits = new Map();
-
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function stripControlChars(value) {
   return String(value ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
@@ -144,44 +131,15 @@ export function validateContactPayload(payload, now = Date.now()) {
   };
 }
 
-export function buildEmailPayload({ name, email, subject, message }, env = {}) {
-  const toEmail = sanitizeHeaderValue(env.CONTACT_TO_EMAIL || DEFAULT_TO_EMAIL);
-  const fromEmail = sanitizeHeaderValue(env.CONTACT_FROM_EMAIL || DEFAULT_FROM_EMAIL);
-
-  const textBody = [
-    "New portfolio contact message",
-    "-----------------------------",
-    `From: ${name} <${email}>`,
-    `Subject: ${subject}`,
-    "",
-    message,
-  ].join("\n");
-
-  const htmlBody = `
-    <div style="font-family: Inter, system-ui, -apple-system, sans-serif; color: #18171e; line-height: 1.6; max-width: 600px;">
-      <h2 style="margin: 0 0 12px; color: #5930ac;">New message from your portfolio</h2>
-      <p style="margin: 0 0 6px;"><strong>Name:</strong> ${escapeHtml(name)}</p>
-      <p style="margin: 0 0 6px;"><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>
-      <p style="margin: 0 0 16px;"><strong>Subject:</strong> ${escapeHtml(subject)}</p>
-      <div style="padding: 16px; border-radius: 10px; background: #f5f3fa; border: 1px solid #e2ceff; white-space: pre-wrap;">${escapeHtml(message)}</div>
-    </div>
-  `.trim();
-
-  return {
-    from: fromEmail,
-    to: [toEmail],
-    reply_to: email,
-    subject: `[Portfolio] ${subject}`,
-    text: textBody,
-    html: htmlBody,
-  };
-}
-
+/**
+ * Validates and persists a contact submission into Cloudflare D1 (`contact_messages`).
+ * Only returns `{ status: 200, body: { ok: true, ... } }` after the INSERT succeeds.
+ */
 export async function processContactSubmission(
   payload,
-  { clientIp = "unknown", env = {}, fetchImpl = fetch } = {},
+  { clientIp = "unknown", db = null, now = Date.now() } = {},
 ) {
-  if (isRateLimited(clientIp)) {
+  if (isRateLimited(clientIp, now)) {
     return {
       status: 429,
       body: {
@@ -192,7 +150,7 @@ export async function processContactSubmission(
     };
   }
 
-  const validation = validateContactPayload(payload);
+  const validation = validateContactPayload(payload, now);
   if (!validation.ok) {
     return {
       status: validation.status,
@@ -205,43 +163,37 @@ export async function processContactSubmission(
     };
   }
 
-  const apiKey = String(env.RESEND_API_KEY || "").trim();
-  if (!apiKey) {
+  if (!db || typeof db.prepare !== "function") {
     return {
       status: 503,
       body: {
         ok: false,
-        code: "EMAIL_NOT_CONFIGURED",
+        code: "STORAGE_NOT_CONFIGURED",
         error:
-          "Email delivery is not configured on the server yet (missing RESEND_API_KEY). Please email itscreeperx03@gmail.com directly.",
+          "Message storage is not configured on the server yet (missing Cloudflare D1 binding DB). Please email itscreeperx03@gmail.com directly.",
       },
     };
   }
 
-  const apiUrl = String(env.RESEND_API_URL || DEFAULT_RESEND_URL).trim();
-  const emailPayload = buildEmailPayload(validation.value, env);
+  const { name, email, subject, message } = validation.value;
+  const submittedAt = new Date(now).toISOString();
 
   try {
-    const upstreamResponse = await fetchImpl(apiUrl, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(emailPayload),
-    });
+    const stmt = db
+      .prepare(
+        "INSERT INTO contact_messages (name, email, subject, message, submitted_at) VALUES (?, ?, ?, ?, ?)",
+      )
+      .bind(name, email, subject, message, submittedAt);
 
-    const upstreamData = await upstreamResponse.json().catch(() => ({}));
+    const insertResult = await stmt.run();
 
-    if (!upstreamResponse.ok) {
+    if (insertResult && insertResult.success === false) {
       return {
-        status: upstreamResponse.status >= 500 ? 502 : 400,
+        status: 502,
         body: {
           ok: false,
-          code: "DELIVERY_FAILED",
-          error:
-            upstreamData?.message ||
-            "The email service rejected the delivery request. Please try again later.",
+          code: "STORAGE_FAILED",
+          error: "Unable to save your message right now. Please try again shortly.",
         },
       };
     }
@@ -250,8 +202,9 @@ export async function processContactSubmission(
       status: 200,
       body: {
         ok: true,
-        id: upstreamData?.id || null,
-        message: "Your message has been delivered.",
+        id: insertResult?.meta?.last_row_id ?? null,
+        submittedAt,
+        message: "Your message has been saved.",
       },
     };
   } catch {
@@ -259,8 +212,8 @@ export async function processContactSubmission(
       status: 502,
       body: {
         ok: false,
-        code: "DELIVERY_UNREACHABLE",
-        error: "Unable to reach the email delivery service right now. Please try again shortly.",
+        code: "STORAGE_ERROR",
+        error: "Database error while saving your message. Please try again shortly.",
       },
     };
   }

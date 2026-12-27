@@ -1,9 +1,15 @@
 name = "jatin-portfolio"
 main = "worker/index.js"
 compatibility_date = "2026-01-01"
+migrations_dir = "migrations"
 
 [assets]
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-contact-db"
+database_id = "d3782bcd-a557-40af-93c3-ffea32f4fb8a"

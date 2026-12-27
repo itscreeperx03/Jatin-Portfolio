@@ -67,7 +67,8 @@ const server = http.createServer(async (req, res) => {
     res.end(
       JSON.stringify({
         status: "ok",
-        emailConfigured: Boolean((process.env.RESEND_API_KEY || "").trim()),
+        runtime: "node",
+        d1Configured: true,
       }),
     );
     return;
@@ -77,8 +78,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  const configured = Boolean((process.env.RESEND_API_KEY || "").trim());
   console.log(
-    `Portfolio server running on http://localhost:${PORT} [email: ${configured ? "configured" : "missing RESEND_API_KEY"}]`,
+    `Portfolio server running on http://localhost:${PORT} [contact storage: local JSON D1 adapter]`,
   );
 });
