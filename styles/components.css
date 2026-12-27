@@ -703,7 +703,7 @@
   background-color: rgba(180, 150, 255, 0.18);
 }
 
-/* About & Contact */
+/* About & Space Journey Section */
 .bottom {
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
@@ -712,6 +712,361 @@
 
 .bottom .card {
   padding: 24px;
+}
+
+.space-journey-card {
+  overflow: visible;
+  border-color: var(--border-hero);
+  background: radial-gradient(
+    ellipse at 50% 25%,
+    #251b38 0%,
+    #191722 52%,
+    #15141b 100%
+  );
+}
+
+.space-journey-card:hover {
+  box-shadow: none;
+}
+
+.space-journey-card::after {
+  content: none;
+}
+
+.mission-hud {
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 12;
+  padding: 16px 24px 14px;
+  border-bottom: 1px solid var(--border-project-art);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: rgba(21, 19, 29, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.mission-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.mission-sector-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+
+.mission-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent-dot);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.mission-progress-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-note);
+}
+
+.mission-progress-meta strong {
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-progress-track {
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background-color: rgba(180, 150, 255, 0.14);
+  overflow: hidden;
+}
+
+.mission-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c4dff, #b496ff, #e2ceff);
+  box-shadow: 0 0 12px rgba(180, 150, 255, 0.45);
+  transition: width 140ms ease-out;
+}
+
+.mission-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mission-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-chip);
+  background-color: rgba(34, 33, 42, 0.85);
+  color: var(--text-muted-light);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    border-color var(--duration-fast) var(--ease-in-out),
+    background-color var(--duration-fast) var(--ease-in-out),
+    color var(--duration-fast) var(--ease-in-out),
+    box-shadow var(--duration-fast) var(--ease-in-out);
+}
+
+.mission-nav-btn:hover {
+  border-color: var(--border-tag);
+  color: var(--accent-bright);
+}
+
+.mission-nav-btn.is-visited {
+  border-color: rgba(180, 150, 255, 0.28);
+  color: var(--text-primary);
+}
+
+.mission-nav-btn.is-current {
+  border-color: var(--accent-primary);
+  background-color: rgba(180, 150, 255, 0.18);
+  color: var(--text-strong);
+  box-shadow: 0 0 16px rgba(180, 150, 255, 0.22);
+}
+
+.mission-nav-step {
+  font-size: 10px;
+  font-weight: 750;
+  color: var(--accent-primary);
+}
+
+.space-stage {
+  position: relative;
+  overflow: hidden;
+  padding: 40px 28px;
+}
+
+.space-field-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.flight-path-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.flight-path-base {
+  stroke: rgba(180, 150, 255, 0.22);
+  stroke-width: 2;
+  stroke-dasharray: 5 7;
+}
+
+.flight-path-trail {
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.spaceship-carrier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 52px;
+  margin-left: -22px;
+  margin-top: -26px;
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(0 0 14px rgba(180, 150, 255, 0.55));
+}
+
+.spaceship-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.milestone-list {
+  position: relative;
+  z-index: 3;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+}
+
+.milestone-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.milestone-lane {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.milestone-row.is-left .milestone-lane {
+  transform: translateX(-30px);
+}
+
+.milestone-row.is-right .milestone-lane {
+  transform: translateX(30px);
+}
+
+.milestone-row.is-left .milestone-panel {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.milestone-row.is-right .milestone-panel {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.milestone-node {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(180, 150, 255, 0.45);
+  background: radial-gradient(circle at 35% 35%, #3c2b5e, #1d162c);
+  color: var(--text-strong);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition:
+    transform var(--duration-fast) var(--ease-out-expo),
+    border-color var(--duration-base) var(--ease-in-out),
+    box-shadow var(--duration-base) var(--ease-out-expo);
+}
+
+.milestone-node:hover {
+  transform: scale(1.08);
+  border-color: var(--accent-bright);
+}
+
+.milestone-row.is-landed .milestone-node {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 18px rgba(180, 150, 255, 0.35);
+}
+
+.milestone-row.is-current .milestone-node {
+  border-color: #f5f3fa;
+  background: radial-gradient(circle at 35% 35%, #b496ff, #4c258b);
+  box-shadow:
+    0 0 0 4px rgba(180, 150, 255, 0.2),
+    0 0 26px rgba(199, 173, 255, 0.55);
+}
+
+.node-core {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.node-shockwave {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-bright);
+  pointer-events: none;
+}
+
+.milestone-panel {
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  background: rgba(25, 24, 31, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 20px 22px;
+  transition:
+    border-color var(--duration-base) var(--ease-in-out),
+    box-shadow var(--duration-base) var(--ease-out-expo);
+}
+
+.milestone-row.is-current .milestone-panel {
+  border-color: rgba(199, 173, 255, 0.44);
+  box-shadow: 0 16px 36px rgba(7, 5, 14, 0.5), 0 0 0 1px rgba(180, 150, 255, 0.14);
+}
+
+.milestone-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.milestone-arrived-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--accent-bright);
+}
+
+.milestone-panel h3 {
+  font-size: 20px;
+  margin: 11px 0 6px;
+}
+
+.milestone-panel p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-body-card);
+}
+
+.milestone-panel .chips {
+  margin-top: 13px;
+}
+
+.mission-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--border-project-art);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: rgba(21, 19, 29, 0.72);
+}
+
+.mission-footer-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mission-footer-copy strong {
+  font-size: 15px;
+  color: var(--text-strong);
+}
+
+.mission-footer-copy span {
+  font-size: 13px;
+  color: var(--text-muted);
 }
 
 /* Contact & Social Media Section */

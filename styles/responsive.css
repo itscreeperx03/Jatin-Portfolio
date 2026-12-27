@@ -28,6 +28,56 @@
   }
 }
 
+@media (max-width: 820px) {
+  .space-stage {
+    padding: 28px 18px;
+  }
+
+  .milestone-list {
+    gap: 24px;
+  }
+
+  .milestone-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .milestone-lane,
+  .milestone-row.is-left .milestone-lane,
+  .milestone-row.is-right .milestone-lane {
+    grid-column: 1;
+    grid-row: 1;
+    transform: none;
+  }
+
+  .milestone-row.is-left .milestone-lane {
+    transform: translateX(-6px);
+  }
+
+  .milestone-row.is-right .milestone-lane {
+    transform: translateX(6px);
+  }
+
+  .milestone-panel,
+  .milestone-row.is-left .milestone-panel,
+  .milestone-row.is-right .milestone-panel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .milestone-node {
+    width: 34px;
+    height: 34px;
+  }
+
+  .spaceship-carrier {
+    width: 36px;
+    height: 44px;
+    margin-left: -18px;
+    margin-top: -22px;
+  }
+}
+
 @media (max-width: 760px) {
   .wrap {
     padding: 0 var(--container-padding-mobile);
@@ -91,6 +141,28 @@
 
   .featured-live-visual {
     padding: 18px;
+  }
+
+  .mission-hud {
+    top: var(--nav-height-mobile);
+    padding: 13px 16px 12px;
+  }
+
+  .mission-nav {
+    gap: 6px;
+  }
+
+  .mission-nav-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .milestone-panel {
+    padding: 16px;
+  }
+
+  .mission-footer {
+    padding: 16px;
   }
 
   .section {
