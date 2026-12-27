@@ -259,6 +259,11 @@
     scroll-margin-top: calc(var(--nav-height-mobile) + 14px);
   }
 
+  #about + #projects {
+    margin-top: 42px;
+    padding-top: 22px;
+  }
+
   .section-note {
     display: none;
   }

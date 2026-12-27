@@ -150,6 +150,7 @@ export default function App() {
           transition={{ duration: 0.62, ease: EASE_OUT_EXPO }}
         >
           <Hero />
+          <AboutSection />
           <ProjectsSection
             onOpenProject={() => {
               setHasLoadedProjectModal(true);
@@ -157,7 +158,6 @@ export default function App() {
             }}
             openButtonRef={projectOpenBtnRef}
           />
-          <AboutSection />
           <BubbleShooterSection
             bestScore={bestScore}
             onPlayGame={() => {

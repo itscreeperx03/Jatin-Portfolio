@@ -9,17 +9,17 @@ import {
 import { EASE_OUT_EXPO, SPRING_SNAPPY, arrowDiagonalVariants } from "../motion/variants";
 
 const NAV_ITEMS = [
-  { id: "projects", label: "Projects" },
   { id: "about", label: "About" },
+  { id: "projects", label: "Projects" },
 ];
 
 const MOBILE_NAV_ITEMS = [
-  { id: "projects", label: "Projects" },
   { id: "about", label: "About" },
+  { id: "projects", label: "Projects" },
   { id: "arcade", label: "Space Arcade" },
 ];
 
-const SECTION_IDS = ["projects", "about", "contact"];
+const SECTION_IDS = ["about", "projects", "contact"];
 
 function computeActiveSection() {
   if (typeof window === "undefined") return "";

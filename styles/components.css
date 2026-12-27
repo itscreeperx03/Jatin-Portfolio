@@ -296,6 +296,12 @@
   scroll-margin-top: calc(var(--nav-height) + 18px);
 }
 
+#about + #projects {
+  margin-top: 64px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(180, 150, 255, 0.1);
+}
+
 .section-head {
   display: flex;
   justify-content: space-between;
