@@ -2,13 +2,10 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { handleContactHttp, loadLocalEnv } from "./server/contactService.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DIST_DIR = path.join(__dirname, "dist");
-
-loadLocalEnv(__dirname);
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -53,13 +50,8 @@ function serveStaticFile(reqPath, res) {
 
 const PORT = Number(process.env.PORT || 3000);
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
-
-  if (urlPath === "/api/contact") {
-    await handleContactHttp(req, res);
-    return;
-  }
 
   if (urlPath === "/api/health") {
     res.statusCode = 200;
@@ -68,7 +60,7 @@ const server = http.createServer(async (req, res) => {
       JSON.stringify({
         status: "ok",
         runtime: "node",
-        d1Configured: true,
+        contactMode: "formspree",
       }),
     );
     return;
@@ -79,6 +71,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(
-    `Portfolio server running on http://localhost:${PORT} [contact storage: local JSON D1 adapter]`,
+    `Portfolio server running on http://localhost:${PORT} [contact: Formspree]`,
   );
 });

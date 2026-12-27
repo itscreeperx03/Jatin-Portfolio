@@ -1,36 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { handleContactHttp, loadLocalEnv, sendJson } from "./server/contactService.js";
-
-function attachApiMiddleware(middlewares) {
-  loadLocalEnv();
-  middlewares.use("/api/contact", (req, res) => {
-    void handleContactHttp(req, res);
-  });
-  middlewares.use("/api/health", (req, res) => {
-    sendJson(res, 200, {
-      status: "ok",
-      runtime: "vite",
-      d1Configured: true,
-    });
-  });
-}
-
-function contactApiPlugin() {
-  return {
-    name: "portfolio-contact-api",
-    configureServer(server) {
-      attachApiMiddleware(server.middlewares);
-    },
-    configurePreviewServer(server) {
-      attachApiMiddleware(server.middlewares);
-    },
-  };
-}
 
 export default defineConfig({
   base: "/",
-  plugins: [react(), contactApiPlugin()],
+  plugins: [react()],
   build: {
     outDir: "dist",
     assetsDir: "assets",

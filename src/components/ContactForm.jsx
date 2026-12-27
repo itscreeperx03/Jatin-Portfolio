@@ -8,8 +8,10 @@ import {
   arrowDiagonalVariants,
 } from "../motion/variants";
 
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbazwa";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_MESSAGE_LENGTH = 3000;
+const MIN_FILL_MS = 1200;
 
 const SUBJECT_SUGGESTIONS = [
   "Project Collaboration",
@@ -174,31 +176,59 @@ export default function ContactForm() {
       return;
     }
 
+    if (form.website.trim()) {
+      triggerErrorState(
+        "Unable to submit message. Please email itscreeperx03@gmail.com directly.",
+      );
+      return;
+    }
+
+    if (Date.now() - startedAtRef.current < MIN_FILL_MS) {
+      triggerErrorState("Please take a moment to review your message before sending.");
+      return;
+    }
+
     setStatus("submitting");
     setFeedback("");
     setFieldErrors({});
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
           subject: form.subject.trim(),
           message: form.message.trim(),
-          website: form.website,
-          startedAt: startedAtRef.current,
         }),
       });
 
-      const data = await response.json().catch(() => ({}));
+      const data = await response.json().catch(() => null);
+      const accepted = response.ok && data?.ok === true;
 
-      if (!response.ok || data?.ok !== true) {
-        triggerErrorState(
+      if (!accepted) {
+        const formspreeErrors = Array.isArray(data?.errors) ? data.errors : [];
+        const mappedFieldErrors = {};
+        for (const err of formspreeErrors) {
+          if (
+            err?.field &&
+            ["name", "email", "subject", "message"].includes(err.field) &&
+            err.message
+          ) {
+            mappedFieldErrors[err.field] = err.message;
+          }
+        }
+        const errorMessage =
+          formspreeErrors.map((e) => e?.message).filter(Boolean).join(" ") ||
           data?.error ||
-            "Unable to save your message right now. Please try again or email itscreeperx03@gmail.com directly.",
-          data?.fieldErrors || null,
+          "Formspree could not accept your message right now. Please try again or email itscreeperx03@gmail.com directly.";
+        triggerErrorState(
+          errorMessage,
+          Object.keys(mappedFieldErrors).length > 0 ? mappedFieldErrors : null,
         );
         return;
       }
@@ -209,11 +239,11 @@ export default function ContactForm() {
       startedAtRef.current = Date.now();
       setStatus("success");
       setFeedback(
-        `Message saved! Thank you for reaching out — I’ll review it and reply to ${senderEmail} soon.`,
+        `Message sent! Thank you for reaching out — I’ll reply to ${senderEmail} soon.`,
       );
     } catch {
       triggerErrorState(
-        "Network error while saving your message. Please check your connection or email itscreeperx03@gmail.com directly.",
+        "Network error while sending your message. Please check your connection or email itscreeperx03@gmail.com directly.",
       );
     }
   };
@@ -245,7 +275,7 @@ export default function ContactForm() {
             <span className="tag">Direct Message</span>
             <h3 id="contact-form-title">Send me a message</h3>
             <p className="contact-card-note">
-              Leave a message directly here — saved safely for review without opening an email app.
+              Send a message directly here — no email app needed.
             </p>
           </div>
         </div>
@@ -575,12 +605,12 @@ export default function ContactForm() {
               {isSubmitting ? (
                 <>
                   <span className="contact-spinner" aria-hidden="true" />
-                  <span>Saving message...</span>
+                  <span>Sending message...</span>
                 </>
               ) : status === "success" ? (
                 <>
                   <span aria-hidden="true">✓</span>
-                  <span>Message Saved</span>
+                  <span>Message Sent</span>
                 </>
               ) : (
                 <>
@@ -597,7 +627,7 @@ export default function ContactForm() {
             </motion.button>
 
             <span className="contact-form-hint">
-              Saved safely in Cloudflare D1 · Replies sent to your email
+              Delivered directly via Formspree · Replies sent to your email
             </span>
           </div>
         </form>

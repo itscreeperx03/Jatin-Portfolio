@@ -13,6 +13,17 @@ import { EASE_OUT_EXPO } from "./motion/variants";
 
 const ProjectModal = lazy(() => import("./components/ProjectModal"));
 const BubbleShooterModal = lazy(() => import("./components/BubbleShooterModal"));
+const PrivateInboxDashboard = import.meta.env.DEV
+  ? lazy(() => import("./components/PrivateInboxDashboard"))
+  : null;
+
+function isInboxPrototypeRoute() {
+  if (!import.meta.env.DEV || typeof window === "undefined") return false;
+  return (
+    window.location.pathname === "/_inbox" ||
+    new URLSearchParams(window.location.search).get("preview") === "inbox"
+  );
+}
 
 function shouldShowInitialLoader() {
   if (typeof window === "undefined") return false;
@@ -27,7 +38,10 @@ function shouldShowInitialLoader() {
 
 export default function App() {
   const shouldReduceMotion = useReducedMotion();
-  const [showLoader, setShowLoader] = useState(() => shouldShowInitialLoader());
+  const [isInboxPreview, setIsInboxPreview] = useState(() => isInboxPrototypeRoute());
+  const [showLoader, setShowLoader] = useState(() =>
+    isInboxPrototypeRoute() ? false : shouldShowInitialLoader(),
+  );
   const [isProjectOpen, setIsProjectOpen] = useState(false);
   const [hasLoadedProjectModal, setHasLoadedProjectModal] = useState(false);
   const [isArcadeOpen, setIsArcadeOpen] = useState(false);
@@ -36,6 +50,13 @@ export default function App() {
 
   const projectOpenBtnRef = useRef(null);
   const arcadePlayBtnRef = useRef(null);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return undefined;
+    const syncRoute = () => setIsInboxPreview(isInboxPrototypeRoute());
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
+  }, []);
 
   useEffect(() => {
     if (!showLoader) return undefined;
@@ -88,6 +109,21 @@ export default function App() {
       window.removeEventListener("load", onWindowLoad);
     };
   }, [shouldReduceMotion, showLoader]);
+
+  if (import.meta.env.DEV && isInboxPreview && PrivateInboxDashboard) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <Suspense fallback={null}>
+          <PrivateInboxDashboard
+            onExitPrototype={() => {
+              window.history.pushState({}, "", "/");
+              setIsInboxPreview(false);
+            }}
+          />
+        </Suspense>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
